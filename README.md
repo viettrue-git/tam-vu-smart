@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tâm Vũ Smart
 
-## Getting Started
+Ứng dụng quản lý bán hàng đồ gia dụng cho cửa hàng Tâm Vũ Smart. Dùng chủ yếu trên điện thoại, cài lên màn hình chính như một app (PWA).
 
-First, run the development server:
+**Chức năng:** đăng nhập bằng số điện thoại · tra cứu giá/tồn kho (tìm không dấu, quét mã vạch) · bán tại quầy · nhập sổ cuối ngày · lịch sử & huỷ đơn · nhập hàng, công nợ nhà cung cấp · tồn kho, kiểm kho · báo cáo doanh thu/lãi, xuất Excel (CSV) · phân quyền Chủ / Nhân viên.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+**Công nghệ:** Next.js 15 (App Router, TypeScript, Tailwind CSS 4) · Supabase (PostgreSQL, Auth, Row Level Security).
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Phân quyền
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| | Chủ | Nhân viên |
+|---|---|---|
+| Tra cứu, xem giá bán, tồn kho | ✓ | ✓ |
+| Bán hàng, nhập sổ cuối ngày | ✓ | ✓ (sổ bù tối đa 7 ngày) |
+| Huỷ đơn | mọi đơn | đơn của mình, trong ngày |
+| Xem giá nhập, lãi, báo cáo | ✓ | ✗ |
+| Nhập hàng, kiểm kho, sửa sản phẩm, nhà cung cấp, nhân viên | ✓ | ✗ |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Quyền được kiểm tra ngay trong cơ sở dữ liệu (RLS + hàm `security definer`): nhân viên không đọc được giá nhập kể cả khi gọi API trực tiếp. Tồn kho chỉ thay đổi qua các hàm `create_sale`, `cancel_sale`, `create_purchase`, `adjust_stock`, nên không bị lệch.
 
-## Learn More
+## Cài đặt lần đầu
 
-To learn more about Next.js, take a look at the following resources:
+1. **Tạo dự án Supabase** (miễn phí) tại https://supabase.com → New project. Chọn vùng Singapore cho nhanh.
+2. **Tạo cơ sở dữ liệu:** Supabase Dashboard → SQL Editor → dán toàn bộ `supabase/migrations/0001_init.sql` → Run, rồi làm tương tự lần lượt với `0002_grants.sql` và `0003_receipt.sql`.
+   Muốn có dữ liệu mẫu để thử thì chạy thêm `supabase/seed.sql`.
+3. **Tắt đăng ký công khai:** Authentication → Sign In / Providers → tắt *Allow new users to sign up* (tài khoản chỉ do chủ tạo).
+4. **Cấu hình:** sao chép `.env.local.example` thành `.env.local`, điền 3 giá trị ở Project Settings → API.
+5. **Cài và tạo tài khoản chủ:**
+   ```bash
+   npm install
+   npm run create-owner -- 0912345678 matkhau123 "Tên chủ cửa hàng"
+   ```
+6. **Chạy thử trên máy:** `npm run dev` → mở http://localhost:3000, đăng nhập bằng số điện thoại vừa tạo.
+   Thêm nhân viên trong *Tài khoản → Nhân viên*.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Đưa lên mạng (Vercel, miễn phí)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Đẩy mã nguồn lên GitHub (file `.env.local` đã được bỏ qua, không bị đưa lên).
+2. https://vercel.com → Add New Project → chọn repo → thêm 3 biến môi trường như trong `.env.local` → Deploy.
+3. Mở link Vercel trên điện thoại → menu trình duyệt → **Thêm vào màn hình chính**.
 
-## Deploy on Vercel
+## Ghi chú
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Mã sản phẩm có thể dùng chính mã vạch in trên hộp; khi quét, app tìm đúng sản phẩm. Quét mã cần Chrome trên Android (iPhone hiện chưa hỗ trợ, gõ mã vào ô tìm kiếm).
+- Giá nhập của sản phẩm tự cập nhật theo phiếu nhập gần nhất. Lãi của mỗi đơn tính theo giá nhập tại thời điểm bán.
+- Xuất Excel tạo file `.csv` mở được bằng Excel/Google Sheets.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## In hóa đơn (máy in nhiệt)
+
+1. Chủ vào *Tài khoản → Hóa đơn & máy in*: điền tên, địa chỉ, SĐT cửa hàng, chọn khổ giấy 58/80 mm, khai báo tài khoản ngân hàng để in mã VietQR.
+2. Trên điện thoại Android: cài app **RawBT** (hoặc app in của hãng máy in), ghép Bluetooth với máy in, rồi bật RawBT trong *Cài đặt → Kết nối → In* để nó thành dịch vụ in của Android.
+3. Bán hàng → *Lưu đơn* → hộp thoại in tự mở → chọn máy in. In lại đơn cũ ở *Bán hàng → Lịch sử*.
+
+Đơn chuyển khoản có mã VietQR kèm sẵn số tiền và nội dung `DH<số đơn>`, khách quét bằng app ngân hàng bất kỳ. Đây là phiếu bán hàng, không phải hóa đơn điện tử VAT.
+
+## Lệnh
+
+| Lệnh | Việc |
+|---|---|
+| `npm run dev` | Chạy thử trên máy |
+| `npm run build` / `npm start` | Bản chạy thật |
+| `npm run typecheck` / `npm run lint` | Kiểm tra mã |
+| `npm run create-owner -- <sđt> <mật khẩu> "<tên>"` | Tạo tài khoản chủ |

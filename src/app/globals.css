@@ -1,26 +1,53 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-be-vietnam), system-ui, sans-serif;
+
+  --color-bg: #f4f6f8;
+  --color-surface: #ffffff;
+  --color-line: #e4e7eb;
+  --color-line-strong: #cbd2d9;
+  --color-text: #172026;
+  --color-text-2: #3b4450;
+  --color-muted: #56606b;
+  --color-chip: #eef1f4;
+
+  /* Màu thương hiệu: xanh da trời pastel */
+  --color-sky: #b3e5fc;
+  --color-sky-ink: #0b3954;
+  --color-accent: #0277bd;
+  --color-accent-dark: #01579b;
+  --color-accent-soft: #e1f5fe;
+
+  --color-warn: #9a4a06;
+  --color-warn-bar: #c2410c;
+  --color-warn-soft: #fef0dc;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdecea;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+  -webkit-tap-highlight-color: transparent;
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
 }
