@@ -21,7 +21,7 @@ Quyền được kiểm tra ngay trong cơ sở dữ liệu (RLS + hàm `securit
 ## Cài đặt lần đầu
 
 1. **Tạo dự án Supabase** (miễn phí) tại https://supabase.com → New project. Chọn vùng Singapore cho nhanh.
-2. **Tạo cơ sở dữ liệu:** Supabase Dashboard → SQL Editor → dán toàn bộ `supabase/migrations/0001_init.sql` → Run, rồi làm tương tự lần lượt với `0002_grants.sql` và `0003_receipt.sql`.
+2. **Tạo cơ sở dữ liệu:** Supabase Dashboard → SQL Editor → dán toàn bộ `supabase/migrations/0001_init.sql` → Run, rồi làm tương tự lần lượt với `0002_grants.sql`, `0003_receipt.sql` và `0004_product_images.sql`.
    Muốn có dữ liệu mẫu để thử thì chạy thêm `supabase/seed.sql`.
 3. **Tắt đăng ký công khai:** Authentication → Sign In / Providers → tắt *Allow new users to sign up* (tài khoản chỉ do chủ tạo).
 4. **Cấu hình:** sao chép `.env.local.example` thành `.env.local`, điền 3 giá trị ở Project Settings → API.

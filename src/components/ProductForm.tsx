@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg, fmtNum, parseMoney } from "@/lib/format";
+import { compressImage, removeProductImage, uploadProductImage } from "@/lib/productImage";
 import type { Category, Product, Spec } from "@/lib/types";
 import { ActionBar, Button, Card, Field, Input, Notice, Select } from "./ui";
-import { IconX } from "./icons";
+import { IconCamera, IconImage, IconPot, IconX } from "./icons";
 
 type Form = {
   code: string;
@@ -44,6 +45,42 @@ export function ProductForm({ productId }: { productId?: number }) {
   const [error, setError] = useState<string | null>(null);
   const isNew = productId == null;
 
+  // Ảnh: savedUrl = ảnh đang lưu trong DB; pending = ảnh mới đã nén, chờ tải lên khi bấm Lưu.
+  const [savedUrl, setSavedUrl] = useState<string | null>(null);
+  const [pending, setPending] = useState<{ blob: Blob; preview: string } | null>(null);
+  const [removeImg, setRemoveImg] = useState(false);
+  const [imgBusy, setImgBusy] = useState(false);
+  const cameraRef = useRef<HTMLInputElement>(null);
+  const libraryRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => () => {
+    if (pending) URL.revokeObjectURL(pending.preview);
+  }, [pending]);
+
+  const pickImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // cho phép chọn lại cùng một ảnh
+    if (!file) return;
+    setError(null);
+    setImgBusy(true);
+    try {
+      const blob = await compressImage(file);
+      setPending({ blob, preview: URL.createObjectURL(blob) });
+      setRemoveImg(false);
+    } catch (err) {
+      setError(errMsg(err));
+    } finally {
+      setImgBusy(false);
+    }
+  };
+
+  const clearImage = () => {
+    setPending(null);
+    setRemoveImg(true);
+  };
+
+  const shownImage = pending?.preview ?? (removeImg ? null : savedUrl);
+
   useEffect(() => {
     const sb = supabaseBrowser();
     sb.from("categories").select("*").order("sort").then(({ data }) => setCategories((data as Category[]) ?? []));
@@ -68,6 +105,7 @@ export function ProductForm({ productId }: { productId?: number }) {
             warranty: prod.warranty,
             specs: prod.specs.length ? prod.specs : empty.specs,
           });
+          setSavedUrl(prod.image_url);
         }
       })();
     }
@@ -113,6 +151,21 @@ export function ProductForm({ productId }: { productId?: number }) {
       }
       const { error: ce } = await sb.from("product_costs").upsert({ product_id: id, cost: parseMoney(form.cost) });
       if (ce) throw ce;
+
+      // Ảnh lưu sau cùng: sản phẩm đã có id. Lỗi ảnh không làm mất phần thông tin vừa lưu.
+      if (pending || (removeImg && savedUrl)) {
+        try {
+          const newUrl = pending ? await uploadProductImage(sb, id!, pending.blob) : null;
+          const { error: ie } = await sb.from("products").update({ image_url: newUrl }).eq("id", id);
+          if (ie) throw ie;
+          await removeProductImage(sb, savedUrl).catch(() => {});
+        } catch (imgErr) {
+          alert(`Đã lưu sản phẩm, nhưng chưa lưu được ảnh: ${errMsg(imgErr)}`);
+          router.replace(`/san-pham/${id}/sua`);
+          return;
+        }
+      }
+
       router.replace(`/san-pham/${id}`);
       router.refresh();
     } catch (e) {
@@ -132,6 +185,39 @@ export function ProductForm({ productId }: { productId?: number }) {
   return (
     <main className="flex flex-col gap-3 px-4 pb-44 pt-3">
       {error && <Notice kind="error">{error}</Notice>}
+
+      <Card className="flex flex-col gap-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-base font-bold">Ảnh sản phẩm</h3>
+          {shownImage && (
+            <button type="button" onClick={clearImage} className="min-h-9 text-sm font-semibold text-danger">
+              Xoá ảnh
+            </button>
+          )}
+        </div>
+        <div className="flex h-44 items-center justify-center overflow-hidden rounded-2xl bg-accent-soft text-accent">
+          {imgBusy ? (
+            <span className="text-sm font-semibold">Đang xử lý ảnh…</span>
+          ) : shownImage ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={shownImage} alt="Ảnh sản phẩm" className="h-full w-full object-cover" />
+          ) : (
+            <IconPot size={64} />
+          )}
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <Button variant="ghost" onClick={() => cameraRef.current?.click()} disabled={imgBusy}>
+            <IconCamera size={20} /> Chụp ảnh
+          </Button>
+          <Button variant="ghost" onClick={() => libraryRef.current?.click()} disabled={imgBusy}>
+            <IconImage size={20} /> Chọn ảnh
+          </Button>
+        </div>
+        <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={pickImage} />
+        <input ref={libraryRef} type="file" accept="image/*" hidden onChange={pickImage} />
+        {pending && <span className="text-xs text-muted">Ảnh mới sẽ được tải lên khi bấm lưu.</span>}
+      </Card>
+
       <Card className="flex flex-col gap-3.5">
         <Field label="Tên sản phẩm *">
           <Input value={form.name} onChange={(e) => set("name", e.target.value)} placeholder="VD: Nồi cơm điện 1.8L" />
