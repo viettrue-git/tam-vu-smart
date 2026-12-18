@@ -2,7 +2,7 @@
 
 Ứng dụng quản lý bán hàng đồ gia dụng cho cửa hàng Tâm Vũ Smart. Dùng chủ yếu trên điện thoại, cài lên màn hình chính như một app (PWA).
 
-**Chức năng:** đăng nhập bằng số điện thoại · tra cứu giá/tồn kho (tìm không dấu, quét mã vạch) · bán tại quầy · nhập sổ cuối ngày · lịch sử & huỷ đơn · nhập hàng, công nợ nhà cung cấp · tồn kho, kiểm kho · báo cáo doanh thu/lãi, xuất Excel (CSV) · phân quyền Chủ / Nhân viên.
+**Chức năng:** đăng nhập bằng số điện thoại · tra cứu giá/tồn kho (tìm không dấu, quét mã vạch) · bán tại quầy · nhập sổ cuối ngày · lịch sử & huỷ đơn · nhập hàng, công nợ nhà cung cấp · tồn kho, kiểm kho · chi phí vận hành hằng ngày (điện nước, mặt bằng, lương, sửa chữa…) · báo cáo doanh thu/lãi/lãi sau chi phí, xuất Excel (CSV) · phân quyền Chủ / Nhân viên.
 
 **Công nghệ:** Next.js 15 (App Router, TypeScript, Tailwind CSS 4) · Supabase (PostgreSQL, Auth, Row Level Security).
 
@@ -15,13 +15,14 @@
 | Huỷ đơn | mọi đơn | đơn của mình, trong ngày |
 | Xem giá nhập, lãi, báo cáo | ✓ | ✗ |
 | Nhập hàng, kiểm kho, sửa sản phẩm, nhà cung cấp, nhân viên | ✓ | ✗ |
+| Chi phí vận hành hằng ngày | ✓ | ✗ |
 
 Quyền được kiểm tra ngay trong cơ sở dữ liệu (RLS + hàm `security definer`): nhân viên không đọc được giá nhập kể cả khi gọi API trực tiếp. Tồn kho chỉ thay đổi qua các hàm `create_sale`, `cancel_sale`, `create_purchase`, `adjust_stock`, nên không bị lệch.
 
 ## Cài đặt lần đầu
 
 1. **Tạo dự án Supabase** (miễn phí) tại https://supabase.com → New project. Chọn vùng Singapore cho nhanh.
-2. **Tạo cơ sở dữ liệu:** Supabase Dashboard → SQL Editor → dán toàn bộ `supabase/migrations/0001_init.sql` → Run, rồi làm tương tự lần lượt với `0002_grants.sql`, `0003_receipt.sql` và `0004_product_images.sql`.
+2. **Tạo cơ sở dữ liệu:** Supabase Dashboard → SQL Editor → dán toàn bộ `supabase/migrations/0001_init.sql` → Run, rồi làm tương tự lần lượt với `0002_grants.sql`, `0003_receipt.sql`, `0004_product_images.sql` và `0005_expenses.sql`.
    Muốn có dữ liệu mẫu để thử thì chạy thêm `supabase/seed.sql`.
 3. **Tắt đăng ký công khai:** Authentication → Sign In / Providers → tắt *Allow new users to sign up* (tài khoản chỉ do chủ tạo).
 4. **Cấu hình:** sao chép `.env.local.example` thành `.env.local`, điền 3 giá trị ở Project Settings → API.
@@ -44,6 +45,12 @@ Quyền được kiểm tra ngay trong cơ sở dữ liệu (RLS + hàm `securit
 - Mã sản phẩm có thể dùng chính mã vạch in trên hộp; khi quét, app tìm đúng sản phẩm. Quét mã cần Chrome trên Android (iPhone hiện chưa hỗ trợ, gõ mã vào ô tìm kiếm).
 - Giá nhập của sản phẩm tự cập nhật theo phiếu nhập gần nhất. Lãi của mỗi đơn tính theo giá nhập tại thời điểm bán.
 - Xuất Excel tạo file `.csv` mở được bằng Excel/Google Sheets.
+
+## Chi phí vận hành
+
+Chủ vào mục **Chi phí** để ghi các khoản chi ngoài nhập hàng: điện nước, mặt bằng, lương nhân viên, vận chuyển, sửa chữa/xây dựng, vật tư, thuế/phí, marketing… Mỗi khoản gồm ngày chi, danh mục, nội dung, số tiền, tiền mặt/chuyển khoản, người nhận và ghi chú. Có thể lọc theo kỳ/danh mục, tìm kiếm, sửa/xoá và xuất Excel (CSV).
+
+Báo cáo tự cộng chi phí vận hành trong kỳ và tính **Lãi sau chi phí = Lãi gộp − Chi phí vận hành**. Tiền nhập hàng không bị trừ hai lần vì giá vốn hàng đã bán đã nằm trong lãi gộp.
 
 ## In hóa đơn (máy in nhiệt)
 

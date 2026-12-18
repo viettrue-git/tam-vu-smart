@@ -29,6 +29,9 @@ export const IconBoxes = ({ size, ...p }: P) => (
 export const IconChart = ({ size, ...p }: P) => (
   <svg {...base(size)} {...p}><path d="M5 20V11M11 20V5M17 20v-6M3 20h18" /></svg>
 );
+export const IconWallet = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M4 7V6a2 2 0 0 1 2-2h12v3" /><path d="M4 7h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2z" /><path d="M16 14h.01" /></svg>
+);
 export const IconBack = ({ size, ...p }: P) => (
   <svg {...base(size ?? 24)} {...p}><path d="m15 18-6-6 6-6" /></svg>
 );

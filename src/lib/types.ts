@@ -60,6 +60,38 @@ export type Receipt = {
   store: StoreSettings | null;
 };
 
+/** Chi phí vận hành hằng ngày, ngoài tiền nhập hàng. */
+export const EXPENSE_CATEGORIES = [
+  { value: "utilities", label: "Điện nước" },
+  { value: "premises", label: "Mặt bằng" },
+  { value: "payroll", label: "Lương nhân viên" },
+  { value: "transport", label: "Vận chuyển" },
+  { value: "repair", label: "Sửa chữa / xây dựng" },
+  { value: "supplies", label: "Vật tư / văn phòng" },
+  { value: "tax_fees", label: "Thuế / phí" },
+  { value: "marketing", label: "Marketing" },
+  { value: "other", label: "Khác" },
+] as const;
+
+export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number]["value"];
+
+export const expenseCategoryLabel = (category: string) =>
+  EXPENSE_CATEGORIES.find((c) => c.value === category)?.label ?? "Khác";
+
+export type Expense = {
+  id: number;
+  expense_date: string;
+  category: ExpenseCategory;
+  title: string;
+  amount: number;
+  payment_method: "cash" | "transfer";
+  payee: string;
+  note: string;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 export type StockState ="ok" | "low" | "out";
 
 export const stockState = (p: Pick<Product, "stock" | "min_stock">): StockState =>

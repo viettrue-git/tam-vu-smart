@@ -42,6 +42,10 @@ function Report() {
   const [slow, setSlow] = useState<Slow[]>([]);
   const [debt, setDebt] = useState(0);
   const [needStock, setNeedStock] = useState(0);
+  const [expenses, setExpenses] = useState<{ status: "loading" | "ready" | "missing"; total: number }>({
+    status: "loading",
+    total: 0,
+  });
   const [error, setError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
 
@@ -49,12 +53,14 @@ function Report() {
     const sb = supabaseBrowser();
     const [from, to] = range(period);
     setSummary(null);
+    setExpenses({ status: "loading", total: 0 });
     (async () => {
       try {
-        const [s, d, t] = await Promise.all([
+        const [s, d, t, exp] = await Promise.all([
           sb.rpc("report_summary", { p_from: from, p_to: to }),
           sb.rpc("report_daily", { p_from: from, p_to: to }),
           sb.rpc("report_top_products", { p_from: from, p_to: to, p_limit: 5 }),
+          sb.from("expenses").select("amount").gte("expense_date", from).lte("expense_date", to),
         ]);
         if (s.error) throw s.error;
         if (d.error) throw d.error;
@@ -62,6 +68,16 @@ function Report() {
         setSummary((s.data as Summary[])[0]);
         setDaily(d.data as Daily[]);
         setTop(t.data as Top[]);
+        // Bảng chi phí là tính năng mới: nếu chưa chạy migration 0005,
+        // báo cáo bán hàng vẫn hiện bình thường, chỉ thiếu phần chi phí.
+        if (exp.error) {
+          setExpenses({ status: "missing", total: 0 });
+        } else {
+          setExpenses({
+            status: "ready",
+            total: (exp.data ?? []).reduce((sum: number, r: { amount: number }) => sum + r.amount, 0),
+          });
+        }
       } catch (e) {
         setError(errMsg(e));
       }
@@ -159,6 +175,12 @@ function Report() {
 
       <main className="flex flex-col gap-3 px-4 pb-6 pt-3">
         {error && <Notice kind="error">{error}</Notice>}
+        {summary && expenses.status === "missing" && (
+          <Notice kind="info">
+            Chưa bật bảng chi phí trên Supabase nên lãi sau chi phí chưa được tính. Hãy chạy file
+            supabase/migrations/0005_expenses.sql trong SQL Editor.
+          </Notice>
+        )}
         {!summary && !error && <Loading />}
         {summary && (
           <div className="grid grid-cols-2 gap-2">
@@ -166,7 +188,18 @@ function Report() {
               <span className="text-[13px] text-[#24506B]">Doanh thu</span>
               <span className="text-[22px] font-extrabold">{fmtMoney(summary.revenue)}</span>
             </div>
-            <Kpi label="Lãi gộp" value={fmtMoney(summary.profit)} accent />
+            <Kpi label="Lãi gộp" value={fmtMoney(summary.profit)} />
+            <Kpi
+              label="Chi phí vận hành"
+              value={expenses.status === "ready" ? fmtMoney(expenses.total) : "—"}
+              danger={expenses.status === "ready" && expenses.total > 0}
+            />
+            <Kpi
+              label="Lãi sau chi phí"
+              value={expenses.status === "ready" ? fmtMoney(summary.profit - expenses.total) : "—"}
+              accent={expenses.status === "ready" && summary.profit - expenses.total >= 0}
+              danger={expenses.status === "ready" && summary.profit - expenses.total < 0}
+            />
             <Kpi label="Số đơn" value={String(summary.orders)} />
             <Kpi label="Sản phẩm đã bán" value={String(summary.units)} />
           </div>
@@ -226,6 +259,12 @@ function Report() {
 
         <Card className="flex flex-col">
           <h2 className="mb-1 text-base font-bold">Cần chú ý</h2>
+          <AttRow
+            href="/chi-phi"
+            label="Chi phí vận hành trong kỳ"
+            value={expenses.status === "ready" ? fmtMoney(expenses.total) : "Chưa bật"}
+            cls={expenses.status === "ready" && expenses.total > 0 ? "text-danger" : undefined}
+          />
           <AttRow href="/ton-kho" label="Sắp hết / hết hàng" value={`${needStock} mặt hàng`} cls="text-danger" />
           <AttRow href="/cai-dat/nha-cung-cap" label="Công nợ nhà cung cấp" value={fmtMoney(debt)} />
           {slow.slice(0, 3).map((s) => (
@@ -237,11 +276,23 @@ function Report() {
   );
 }
 
-function Kpi({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
+function Kpi({
+  label,
+  value,
+  accent,
+  danger,
+}: {
+  label: string;
+  value: string;
+  accent?: boolean;
+  danger?: boolean;
+}) {
   return (
     <div className="flex flex-col gap-1 rounded-2xl border border-line bg-surface p-3.5">
       <span className="text-[13px] text-muted">{label}</span>
-      <span className={cx("text-[22px] font-extrabold", accent && "text-accent-dark")}>{value}</span>
+      <span className={cx("text-[22px] font-extrabold", accent && "text-accent-dark", danger && "text-danger")}>
+        {value}
+      </span>
     </div>
   );
 }

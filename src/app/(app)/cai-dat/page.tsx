@@ -42,6 +42,7 @@ export default function CaiDatPage() {
               { href: "/cai-dat/nhan-vien", label: "Nhân viên", sub: "Thêm, khoá, đặt lại mật khẩu" },
               { href: "/cai-dat/nha-cung-cap", label: "Nhà cung cấp", sub: "Danh sách, công nợ, trả nợ" },
               { href: "/cai-dat/danh-muc", label: "Danh mục sản phẩm", sub: "Nồi cơm, quạt, máy xay…" },
+              { href: "/chi-phi", label: "Chi phí hằng ngày", sub: "Điện nước, sửa chữa, mặt bằng, lương…" },
               { href: "/cai-dat/hoa-don", label: "Hóa đơn & máy in", sub: "Thông tin cửa hàng, khổ giấy, mã QR chuyển khoản" },
             ].map((l) => (
               <Link key={l.href} href={l.href} className="flex min-h-16 items-center gap-3 border-b border-chip px-3.5 last:border-0">

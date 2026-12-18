@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconBoxes, IconCart, IconChart, IconImport, IconSearch } from "./icons";
+import { IconBoxes, IconCart, IconChart, IconImport, IconSearch, IconWallet } from "./icons";
 import { useProfile } from "./ProfileProvider";
 import { cx } from "./ui";
 
@@ -11,6 +11,7 @@ const TABS = [
   { href: "/ban-hang", label: "Bán hàng", Icon: IconCart, owner: false, match: ["/ban-hang"] },
   { href: "/nhap-hang", label: "Nhập hàng", Icon: IconImport, owner: true, match: ["/nhap-hang"] },
   { href: "/ton-kho", label: "Tồn kho", Icon: IconBoxes, owner: false, match: ["/ton-kho"] },
+  { href: "/chi-phi", label: "Chi phí", Icon: IconWallet, owner: true, match: ["/chi-phi"] },
   { href: "/bao-cao", label: "Báo cáo", Icon: IconChart, owner: true, match: ["/bao-cao"] },
 ];
 
