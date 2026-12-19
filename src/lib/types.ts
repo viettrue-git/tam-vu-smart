@@ -26,12 +26,36 @@ export type Product = {
   specs: Spec[];
   image_url: string | null;
   active: boolean;
+  /** Hiển thị trên cửa hàng online (migration 0006; thiếu khi chưa chạy SQL) */
+  online_visible?: boolean;
   categories?: { name: string } | null;
   /** Chỉ có khi người xem là Chủ */
   cost?: number;
 };
 
 export type Supplier = { id: number; name: string; phone: string; address: string; debt: number };
+
+/** Sản phẩm trên trang cửa hàng công khai — chỉ dữ liệu an toàn cho khách. */
+export type PublicProduct = {
+  id: number;
+  name: string;
+  brand: string;
+  category_id: number | null;
+  category_name: string;
+  unit: string;
+  price: number;
+  warranty: string;
+  specs: Spec[];
+  image_url: string | null;
+  in_stock: boolean;
+  max_qty: number;
+};
+
+export type PublicCatalog = {
+  store: { name: string; phone: string; address: string };
+  categories: { id: number; name: string }[];
+  products: PublicProduct[];
+};
 
 export type StoreSettings = {
   name: string;

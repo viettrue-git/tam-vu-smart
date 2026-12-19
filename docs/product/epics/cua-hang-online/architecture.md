@@ -1,6 +1,6 @@
 # Kiến trúc — Cửa hàng online cho khách vãng lai
 
-- Trạng thái: chờ duyệt
+- Trạng thái: đã duyệt (19/12/2026)
 - Ngày tạo: 2026-12-19
 
 ## Hiện trạng liên quan (đã đọc code)
@@ -29,10 +29,10 @@
 - Middleware chỉ cho qua `/cua-hang` (và tài nguyên tĩnh) khi chưa đăng
   nhập; mọi trang còn lại giữ nguyên yêu cầu đăng nhập.
 
-### Dữ liệu (migration `0006_online_store.sql`)
+### Dữ liệu (migration theo story: `0006_online_catalog.sql`, rồi đơn hàng ở story 2–3)
 
 - `products.online_visible boolean not null default true` — chủ tắt món
-  không muốn bán online. (Mặc định chờ chốt trong epic.)
+  không muốn bán online (đã chốt: mặc định hiện).
 - `online_orders`: mã đơn hiển thị, họ tên, số điện thoại, địa chỉ, ghi
   chú, tổng tiền hàng, phí giao hàng (để trống/0 ở bản đầu), trạng thái
   (`new`, `confirmed`, `shipping`, `done`, `cancelled`), lý do huỷ,

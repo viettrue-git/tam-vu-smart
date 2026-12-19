@@ -130,4 +130,5 @@ Hiện nay bất tiện ở đâu; xong epic này thì điều gì phải đúng
   “Tháng trước” cho Chi phí và Báo cáo (chờ duyệt).
 - `epics/cua-hang-online/` — cửa hàng online cho khách vãng lai: xem/tìm
   sản phẩm, giỏ hàng, hoàn tất đơn, thông báo cho chủ, xác nhận và giao
-  hàng (chờ duyệt thiết kế; xem `epic.md`, `prd.md`, `architecture.md`).
+  hàng (đã duyệt thiết kế 19/12/2026; story 1 đã build, chờ chạy
+  migration 0006 và nghiệm thu).

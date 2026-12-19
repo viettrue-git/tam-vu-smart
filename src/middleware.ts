@@ -26,7 +26,11 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const isLogin = request.nextUrl.pathname.startsWith("/login");
-  if (!user && !isLogin) {
+  // Trang cửa hàng cho khách vãng lai: mở công khai, không cần đăng nhập.
+  // Mọi trang quản trị còn lại vẫn bắt đăng nhập như cũ.
+  const isPublicStore =
+    request.nextUrl.pathname === "/cua-hang" || request.nextUrl.pathname.startsWith("/cua-hang/");
+  if (!user && !isLogin && !isPublicStore) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);

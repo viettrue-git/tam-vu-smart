@@ -20,6 +20,7 @@ type Form = {
   stock: string;
   min_stock: string;
   warranty: string;
+  online_visible: boolean;
   specs: Spec[];
 };
 
@@ -34,6 +35,7 @@ const empty: Form = {
   stock: "0",
   min_stock: "3",
   warranty: "12 tháng",
+  online_visible: true,
   specs: [{ k: "Dung tích", v: "" }, { k: "Công suất", v: "" }, { k: "Xuất xứ", v: "" }],
 };
 
@@ -103,6 +105,7 @@ export function ProductForm({ productId }: { productId?: number }) {
             stock: String(prod.stock),
             min_stock: String(prod.min_stock),
             warranty: prod.warranty,
+            online_visible: prod.online_visible ?? true,
             specs: prod.specs.length ? prod.specs : empty.specs,
           });
           setSavedUrl(prod.image_url);
@@ -133,21 +136,33 @@ export function ProductForm({ productId }: { productId?: number }) {
         price: parseMoney(form.price),
         min_stock: parseInt(form.min_stock, 10) || 0,
         warranty: form.warranty.trim(),
+        online_visible: form.online_visible,
         specs: form.specs.filter((s) => s.k.trim() && s.v.trim()),
         updated_at: new Date().toISOString(),
       };
       let id = productId;
-      if (isNew) {
-        const { data, error } = await sb
-          .from("products")
-          .insert({ ...row, stock: Math.max(0, parseInt(form.stock, 10) || 0) })
-          .select("id")
-          .single();
+      const saveRow = async (r: typeof row | Omit<typeof row, "online_visible">) => {
+        if (isNew) {
+          const { data, error } = await sb
+            .from("products")
+            .insert({ ...r, stock: Math.max(0, parseInt(form.stock, 10) || 0) })
+            .select("id")
+            .single();
+          if (error) throw error;
+          return data.id as number;
+        }
+        const { error } = await sb.from("products").update(r).eq("id", productId);
         if (error) throw error;
-        id = data.id;
-      } else {
-        const { error } = await sb.from("products").update(row).eq("id", productId);
-        if (error) throw error;
+        return productId!;
+      };
+      try {
+        id = await saveRow(row);
+      } catch (e) {
+        // Chưa chạy migration 0006 thì cột online_visible chưa có: lưu phần còn lại.
+        if (!errMsg(e).includes("online_visible")) throw e;
+        const rest: Partial<typeof row> = { ...row };
+        delete rest.online_visible;
+        id = await saveRow(rest as Omit<typeof row, "online_visible">);
       }
       const { error: ce } = await sb.from("product_costs").upsert({ product_id: id, cost: parseMoney(form.cost) });
       if (ce) throw ce;
@@ -273,6 +288,19 @@ export function ProductForm({ productId }: { productId?: number }) {
         <Field label="Bảo hành">
           <Input value={form.warranty} onChange={(e) => set("warranty", e.target.value)} />
         </Field>
+        <label className="flex items-center justify-between gap-3 rounded-xl bg-bg p-3">
+          <span className="flex flex-col">
+            <span className="text-[15px] font-bold">Hiển thị trên cửa hàng online</span>
+            <span className="text-[13px] text-muted">Khách vãng lai xem được món này ở trang /cua-hang</span>
+          </span>
+          <input
+            type="checkbox"
+            checked={form.online_visible}
+            onChange={(e) => set("online_visible", e.target.checked)}
+            className="h-7 w-7 shrink-0 accent-[#0277bd]"
+            aria-label="Hiển thị trên cửa hàng online"
+          />
+        </label>
       </Card>
 
       <Card className="flex flex-col gap-2.5">

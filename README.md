@@ -2,7 +2,7 @@
 
 Ứng dụng quản lý bán hàng đồ gia dụng cho cửa hàng Tâm Vũ Smart. Dùng chủ yếu trên điện thoại, cài lên màn hình chính như một app (PWA).
 
-**Chức năng:** đăng nhập bằng số điện thoại · tra cứu giá/tồn kho (tìm không dấu, quét mã vạch) · bán tại quầy · nhập sổ cuối ngày · lịch sử & huỷ đơn · nhập hàng, công nợ nhà cung cấp · tồn kho, kiểm kho · chi phí vận hành hằng ngày (điện nước, mặt bằng, lương, sửa chữa…) · báo cáo doanh thu/lãi/lãi sau chi phí, xuất Excel (CSV) · phân quyền Chủ / Nhân viên.
+**Chức năng:** đăng nhập bằng số điện thoại · tra cứu giá/tồn kho (tìm không dấu, quét mã vạch) · bán tại quầy · nhập sổ cuối ngày · lịch sử & huỷ đơn · nhập hàng, công nợ nhà cung cấp · tồn kho, kiểm kho · chi phí vận hành hằng ngày (điện nước, mặt bằng, lương, sửa chữa…) · báo cáo doanh thu/lãi/lãi sau chi phí, xuất Excel (CSV) · trang cửa hàng công khai `/cua-hang` cho khách vãng lai xem sản phẩm · phân quyền Chủ / Nhân viên.
 
 **Công nghệ:** Next.js 15 (App Router, TypeScript, Tailwind CSS 4) · Supabase (PostgreSQL, Auth, Row Level Security).
 
@@ -22,7 +22,7 @@ Quyền được kiểm tra ngay trong cơ sở dữ liệu (RLS + hàm `securit
 ## Cài đặt lần đầu
 
 1. **Tạo dự án Supabase** (miễn phí) tại https://supabase.com → New project. Chọn vùng Singapore cho nhanh.
-2. **Tạo cơ sở dữ liệu:** Supabase Dashboard → SQL Editor → dán toàn bộ `supabase/migrations/0001_init.sql` → Run, rồi làm tương tự lần lượt với `0002_grants.sql`, `0003_receipt.sql`, `0004_product_images.sql` và `0005_expenses.sql`.
+2. **Tạo cơ sở dữ liệu:** Supabase Dashboard → SQL Editor → dán toàn bộ `supabase/migrations/0001_init.sql` → Run, rồi làm tương tự lần lượt với `0002_grants.sql`, `0003_receipt.sql`, `0004_product_images.sql`, `0005_expenses.sql` và `0006_online_catalog.sql`.
    Muốn có dữ liệu mẫu để thử thì chạy thêm `supabase/seed.sql`.
 3. **Tắt đăng ký công khai:** Authentication → Sign In / Providers → tắt *Allow new users to sign up* (tài khoản chỉ do chủ tạo).
 4. **Cấu hình:** sao chép `.env.local.example` thành `.env.local`, điền 3 giá trị ở Project Settings → API.
@@ -51,6 +51,10 @@ Quyền được kiểm tra ngay trong cơ sở dữ liệu (RLS + hàm `securit
 Chủ vào mục **Chi phí** để ghi các khoản chi ngoài nhập hàng: điện nước, mặt bằng, lương nhân viên, vận chuyển, sửa chữa/xây dựng, vật tư, thuế/phí, marketing… Mỗi khoản gồm ngày chi, danh mục, nội dung, số tiền, tiền mặt/chuyển khoản, người nhận và ghi chú. Có thể lọc theo kỳ/danh mục, tìm kiếm, sửa/xoá và xuất Excel (CSV).
 
 Báo cáo tự cộng chi phí vận hành trong kỳ và tính **Lãi sau chi phí = Lãi gộp − Chi phí vận hành**. Tiền nhập hàng không bị trừ hai lần vì giá vốn hàng đã bán đã nằm trong lãi gộp.
+
+## Cửa hàng online cho khách vãng lai
+
+Trang công khai `/cua-hang` cho khách chưa đăng nhập xem/tìm sản phẩm (ảnh, giá bán, thông số, bảo hành, còn/hết hàng) trên điện thoại. Chỉ sản phẩm đang bán và được bật **Hiển thị trên cửa hàng online** trong form sản phẩm mới xuất hiện; khách không bao giờ thấy giá nhập hay dữ liệu nội bộ. Cần chạy `supabase/migrations/0006_online_catalog.sql` trên Supabase để bật trang này. Giỏ hàng, hoàn tất đơn và thông báo đơn mới cho chủ đang được làm theo các story tiếp theo trong `docs/product/epics/cua-hang-online/`.
 
 ## In hóa đơn (máy in nhiệt)
 

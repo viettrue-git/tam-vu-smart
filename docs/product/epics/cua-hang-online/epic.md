@@ -1,6 +1,6 @@
 # Cửa hàng online cho khách vãng lai
 
-- Trạng thái: chờ duyệt
+- Trạng thái: đang làm (chủ dự án duyệt thiết kế ngày 19/12/2026)
 - Ngày tạo: 2026-12-19
 - Phân loại BMad rút gọn: tính năng lớn (mở dữ liệu ra công khai, đơn hàng
   từ khách không đăng nhập, thông báo ngoài app) → có PRD, kiến trúc và
@@ -69,10 +69,10 @@ lên đơn và giao hàng cho khách.
 
 ## Dữ liệu, phân quyền và migration
 
-- Migration mới `0006_online_store.sql` (chủ dự án chạy trên Supabase):
-  cột hiển thị online cho sản phẩm, bảng đơn online và dòng hàng, hàm
-  công khai chỉ trả dữ liệu an toàn cho khách, hàm tạo đơn cho khách vãng
-  lai, hàm xác nhận đơn cho Chủ.
+- Migration theo từng story (chủ dự án chạy trên Supabase):
+  `0006_online_catalog.sql` (story 1: cột hiển thị online + hàm danh mục
+  công khai), tiếp theo là bảng đơn online/hàm tạo đơn (story 2) và hàm
+  xác nhận đơn cho Chủ (story 3).
 - Khách vãng lai (anon) chỉ gọi được hai hàm công khai trên; không đọc
   trực tiếp bảng sản phẩm/đơn hàng.
 - Chủ xem và xử lý mọi đơn online; Nhân viên không xem thông tin khách
@@ -92,19 +92,13 @@ lên đơn và giao hàng cho khách.
 5. `stories/05-chia-se-va-hoan-thien.md` — mã QR/link chia sẻ, ảnh xem
    trước khi gửi Zalo/Facebook, rà soát trải nghiệm và bảo mật.
 
-## Rủi ro và điểm cần chủ dự án chốt
+>## Quyết định đã chốt (19/12/2026)
 
-1. **Kênh thông báo:** Telegram + huy hiệu trong app (khuyến nghị), hay chỉ
-   trong app? Telegram cần tạo bot và đặt khóa bí mật trên Vercel.
-2. **Thời điểm trừ tồn kho:** khi chủ xác nhận đơn (khuyến nghị) hay ngay
-   khi khách đặt?
-3. **Phí giao hàng:** shop báo khi gọi xác nhận (khuyến nghị bản đầu), cố
-   định một mức, hay miễn phí?
-4. **Thanh toán:** trả khi nhận hàng + chuyển khoản sau khi shop xác nhận
-   (khuyến nghị), hay chỉ trả khi nhận hàng?
-5. **Sản phẩm hiển thị:** mọi sản phẩm đang bán đều hiện, chủ tắt từng món
-   khi cần (khuyến nghị), hay chủ bật từng món mới hiện?
-6. Nhân viên có được xem/xử lý đơn online không?
+Chủ dự án duyệt theo đề xuất: thông báo Telegram + huy hiệu trong app;
+trừ tồn kho/ghi doanh thu khi chủ xác nhận đơn; phí giao hàng shop báo
+khi gọi xác nhận; thanh toán khi nhận hàng hoặc chuyển khoản sau xác
+nhận; sản phẩm đang bán mặc định hiển thị online, chủ tắt từng món;
+nhân viên chưa xem/xử lý đơn online trong bản đầu.
 
 ## Nghiệm thu epic
 

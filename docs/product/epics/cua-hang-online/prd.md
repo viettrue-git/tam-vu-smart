@@ -1,6 +1,6 @@
 # PRD — Cửa hàng online cho khách vãng lai
 
-- Trạng thái: chờ duyệt
+- Trạng thái: đã duyệt (19/12/2026)
 - Ngày tạo: 2026-12-19
 
 ## Người dùng và nhu cầu
