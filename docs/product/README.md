@@ -128,3 +128,6 @@ Hiện nay bất tiện ở đâu; xong epic này thì điều gì phải đúng
 
 - `stories/2026-12-19-thang-truoc-chi-phi-bao-cao.md` — thêm bộ lọc
   “Tháng trước” cho Chi phí và Báo cáo (chờ duyệt).
+- `epics/cua-hang-online/` — cửa hàng online cho khách vãng lai: xem/tìm
+  sản phẩm, giỏ hàng, hoàn tất đơn, thông báo cho chủ, xác nhận và giao
+  hàng (chờ duyệt thiết kế; xem `epic.md`, `prd.md`, `architecture.md`).
