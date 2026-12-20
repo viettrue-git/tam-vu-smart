@@ -2,7 +2,7 @@
 
 Ứng dụng quản lý bán hàng đồ gia dụng cho cửa hàng Tâm Vũ Smart. Dùng chủ yếu trên điện thoại, cài lên màn hình chính như một app (PWA).
 
-**Chức năng:** đăng nhập bằng số điện thoại · tra cứu giá/tồn kho (tìm không dấu, quét mã vạch) · bán tại quầy · nhập sổ cuối ngày · lịch sử & huỷ đơn · nhập hàng, công nợ nhà cung cấp · tồn kho, kiểm kho · chi phí vận hành hằng ngày (điện nước, mặt bằng, lương, sửa chữa…) · báo cáo doanh thu/lãi/lãi sau chi phí, xuất Excel (CSV) · trang cửa hàng công khai `/cua-hang` cho khách vãng lai xem sản phẩm · phân quyền Chủ / Nhân viên.
+**Chức năng:** đăng nhập bằng số điện thoại · tra cứu giá/tồn kho (tìm không dấu, quét mã vạch) · bán tại quầy · nhập sổ cuối ngày · lịch sử & huỷ đơn · nhập hàng, công nợ nhà cung cấp · tồn kho, kiểm kho · chi phí vận hành hằng ngày (điện nước, mặt bằng, lương, sửa chữa…) · báo cáo doanh thu/lãi/lãi sau chi phí, xuất Excel (CSV) · cửa hàng online `/cua-hang` cho khách vãng lai xem hàng, thêm giỏ và hoàn tất đơn · phân quyền Chủ / Nhân viên.
 
 **Công nghệ:** Next.js 15 (App Router, TypeScript, Tailwind CSS 4) · Supabase (PostgreSQL, Auth, Row Level Security).
 
@@ -54,7 +54,7 @@ Báo cáo tự cộng chi phí vận hành trong kỳ và tính **Lãi sau chi p
 
 ## Cửa hàng online cho khách vãng lai
 
-Trang công khai `/cua-hang` cho khách chưa đăng nhập xem/tìm sản phẩm (ảnh, giá bán, thông số, bảo hành, còn/hết hàng) trên điện thoại. Chỉ sản phẩm đang bán và được bật **Hiển thị trên cửa hàng online** trong form sản phẩm mới xuất hiện; khách không bao giờ thấy giá nhập hay dữ liệu nội bộ. Cần chạy `supabase/migrations/0006_online_catalog.sql` trên Supabase để bật trang này. Giỏ hàng, hoàn tất đơn và thông báo đơn mới cho chủ đang được làm theo các story tiếp theo trong `docs/product/epics/cua-hang-online/`.
+Trang công khai `/cua-hang` cho khách chưa đăng nhập xem/tìm sản phẩm (ảnh, giá bán, thông số, bảo hành, còn/hết hàng), thêm nhiều món với số lượng vào giỏ rồi hoàn tất đơn bằng họ tên, số điện thoại và địa chỉ nhận hàng; đặt xong khách nhận mã đơn và shop gọi lại xác nhận. Chỉ sản phẩm đang bán và được bật **Hiển thị trên cửa hàng online** mới xuất hiện; khách không bao giờ thấy giá nhập hay dữ liệu nội bộ; giá và tổng tiền do máy chủ tính. Đơn mới hiện trong **Bán hàng → Đơn online** (chỉ Chủ xem, có huy hiệu số đơn mới); Chủ xác nhận mới trừ kho và ghi doanh thu, huỷ đơn đã xác nhận thì hoàn kho. Cần chạy `supabase/migrations/0006_online_catalog.sql` và `0007_online_orders.sql` trên Supabase. Thông báo Telegram khi có đơn mới là story tiếp theo trong `docs/product/epics/cua-hang-online/`.
 
 ## In hóa đơn (máy in nhiệt)
 

@@ -1,6 +1,6 @@
 # Giỏ hàng và hoàn tất đơn cho khách vãng lai
 
-- Trạng thái: chờ duyệt
+- Trạng thái: đã build (20/12/2026) — chờ chủ chạy migration 0007 và nghiệm thu trên app thật
 - Ngày tạo: 2026-12-19
 - Thuộc epic: cua-hang-online
 
@@ -32,3 +32,19 @@ tổng tiền do máy chủ tính.
       nhắc sửa.
 - [ ] Đơn lưu đúng tên món/đơn giá tại thời điểm đặt.
 - [ ] Typecheck/lint/build đạt.
+
+## Triển khai 20/12/2026
+
+- Trang `/cua-hang`: nút Thêm vào giỏ + tăng/bớt số lượng ngay trên thẻ
+  sản phẩm và trong chi tiết, thanh giỏ hàng cố định (số món + tổng tiền),
+  giỏ giữ lại trên cùng điện thoại, màn hình giỏ hàng sửa số lượng/xoá món,
+  form họ tên/số điện thoại/địa chỉ/ghi chú, chọn trả khi nhận hàng hoặc
+  chuyển khoản, nút Hoàn tất đơn hàng và màn hình Đặt hàng thành công kèm
+  mã đơn TVxxxxxx.
+- Migration `0007_online_orders.sql`: bảng `online_orders` +
+  `online_order_items`, hàm `create_online_order` tính giá/tổng tiền phía
+  máy chủ, kiểm tra tồn kho, số điện thoại, giới hạn món/số lượng, trường
+  bẫy bot, chống gửi trùng bằng khóa idempotency và chống spam 5 đơn/giờ
+  cho một số điện thoại. Đặt đơn chưa trừ kho, chưa ghi doanh thu.
+- Typecheck/lint/build đạt. Chưa kiểm chứng trên app thật: cần chủ chạy
+  0007 trên Supabase rồi đặt thử một đơn như khách.

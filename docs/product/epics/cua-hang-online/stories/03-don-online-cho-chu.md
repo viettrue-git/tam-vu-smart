@@ -1,6 +1,6 @@
 # Hộp thư đơn online và xác nhận đơn cho Chủ
 
-- Trạng thái: chờ duyệt
+- Trạng thái: đã build (20/12/2026, cùng đợt story 2 theo yêu cầu luồng đầy đủ của chủ) — chờ chủ chạy migration 0007 và nghiệm thu trên app thật
 - Ngày tạo: 2026-12-19
 - Thuộc epic: cua-hang-online
 
@@ -32,3 +32,16 @@ hoặc huỷ.
       thái để chủ xử lý với khách.
 - [ ] Huỷ sau xác nhận hoàn đúng tồn kho và huỷ đơn bán tương ứng.
 - [ ] Typecheck/lint/build đạt; kiểm tra app thật theo phạm vi được duyệt.
+
+## Triển khai 20/12/2026
+
+- Mục **Bán hàng → Đơn online** chỉ Chủ xem: lọc theo trạng thái kèm số
+  lượng, mở chi tiết món/địa chỉ/ghi chú/thanh toán, nút Gọi khách, in hóa
+  đơn sau xác nhận. Huy hiệu số đơn mới trên tab Bán hàng và tab Đơn online.
+- Xác nhận đơn gọi `confirm_online_order`: tạo đơn bán `source='online'`
+  qua `create_sale` (trừ kho, chụp giá nhập, ghi doanh thu), xác nhận lại
+  không trừ kho hai lần. Huỷ đơn đã xác nhận hoàn kho qua `cancel_sale`.
+  Trạng thái: Mới → Đã xác nhận → Đang giao → Hoàn thành / Đã huỷ.
+- Nhân viên không xem được đơn online ở cả giao diện lẫn RLS.
+- Typecheck/lint/build đạt. Chưa kiểm chứng trên app thật: cần chủ chạy
+  0007 trên Supabase rồi xác nhận thử đơn đặt thử.

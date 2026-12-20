@@ -57,6 +57,42 @@ export type PublicCatalog = {
   products: PublicProduct[];
 };
 
+export type OnlineOrderStatus = "new" | "confirmed" | "shipping" | "done" | "cancelled";
+
+export const ONLINE_ORDER_STATUS_LABEL: Record<OnlineOrderStatus, string> = {
+  new: "Mới",
+  confirmed: "Đã xác nhận",
+  shipping: "Đang giao",
+  done: "Hoàn thành",
+  cancelled: "Đã huỷ",
+};
+
+export type OnlineOrderItem = {
+  id: number;
+  order_id: number;
+  product_id: number;
+  product_name: string;
+  unit: string;
+  qty: number;
+  unit_price: number;
+};
+
+export type OnlineOrder = {
+  id: number;
+  code: string;
+  customer_name: string;
+  phone: string;
+  address: string;
+  note: string;
+  payment_method: "cod" | "transfer";
+  total: number;
+  status: OnlineOrderStatus;
+  sale_id: number | null;
+  created_at: string;
+  updated_at: string;
+  items?: OnlineOrderItem[];
+};
+
 export type StoreSettings = {
   name: string;
   address: string;
@@ -73,7 +109,7 @@ export type Receipt = {
   id: number;
   sale_date: string;
   created_at: string;
-  source: "counter" | "daybook";
+  source: "counter" | "daybook" | "online";
   payment_method: "cash" | "transfer";
   customer: string;
   note: string;

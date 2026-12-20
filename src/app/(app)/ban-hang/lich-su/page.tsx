@@ -12,7 +12,7 @@ import { IconBack, IconCalendar, IconNext } from "@/components/icons";
 type SaleRow = {
   id: number;
   sale_date: string;
-  source: "counter" | "daybook";
+  source: "counter" | "daybook" | "online";
   payment_method: "cash" | "transfer";
   customer: string;
   total: number;
@@ -92,7 +92,7 @@ export default function LichSuPage() {
             <Card key={s.id} className={cx("flex flex-col gap-2", s.status === "cancelled" && "opacity-60")}>
               <div className="flex items-center justify-between">
                 <span className="text-[15px] font-bold">
-                  #{s.id} · {s.source === "daybook" ? "Sổ cuối ngày" : "Tại quầy"}
+                  #{s.id} · {s.source === "daybook" ? "Sổ cuối ngày" : s.source === "online" ? "Online" : "Tại quầy"}
                 </span>
                 <span className={cx("text-base font-extrabold", s.status === "cancelled" ? "text-muted line-through" : "text-text")}>
                   {fmtMoney(s.total)}
