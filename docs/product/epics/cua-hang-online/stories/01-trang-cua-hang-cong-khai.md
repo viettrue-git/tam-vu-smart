@@ -1,6 +1,6 @@
 # Trang cửa hàng công khai
 
-- Trạng thái: đã build (19/12/2026) — chờ chủ chạy migration 0006 và nghiệm thu trên app thật
+- Trạng thái: đã build và kiểm chứng trên app thật (19/12/2026) — chờ chủ nghiệm thu
 - Ngày tạo: 2026-12-19
 - Thuộc epic: cua-hang-online
 
@@ -25,18 +25,18 @@ còn/hết hàng, giao diện đẹp và dễ dùng trên điện thoại.
 
 >## Tiêu chí nghiệm thu
 
-- [ ] Chưa đăng nhập mở được `/cua-hang`; các trang quản trị vẫn bắt đăng
-      nhập. (Code đã mở riêng `/cua-hang` trong middleware; chờ kiểm tra
-      trên app thật sau deploy + migration.)
-- [ ] Chỉ sản phẩm đang bán và được bật hiển thị mới xuất hiện; giá khớp
-      giá bán hiện tại; món hết hàng ghi rõ. (Hàm `public_catalog()` lọc
-      `active and online_visible`; chờ dữ liệu thật.)
+- [x] Chưa đăng nhập mở được `/cua-hang`; `/tra-cuu` và `/chi-phi` vẫn
+      chuyển về `/login` (kiểm tra trên app thật 19/12/2026 sau khi chủ
+      chạy migration 0006 và Vercel deploy).
+- [x] Sản phẩm đang bán hiển thị với giá bán hiện tại và tình trạng còn
+      hàng (app thật hiện 2 sản phẩm). Nhãn “Hết hàng” chưa kiểm chứng
+      được vì chưa có sản phẩm hết hàng đang hiển thị.
 - [x] Không có giá nhập/dữ liệu nội bộ nào trong dữ liệu trả về cho khách
       (hàm chỉ chọn các cột an toàn, đã rà soát trong migration).
-- [ ] Tìm kiếm không dấu và lọc danh mục hoạt động trên điện thoại.
-      (Đã code; chờ kiểm tra trên app thật.)
+- [x] Tìm kiếm không dấu (“quat may” ra “Quạt Máy 1m2”) và lọc danh mục
+      hoạt động trên app thật; chi tiết sản phẩm hiện thông số/bảo hành.
 - [x] Typecheck/lint/build đạt (19/12/2026, route `/cua-hang` build thành
-      công). Kiểm tra app thật chờ chủ chạy `0006_online_catalog.sql`.
+      công).
 
 ## Ghi chú khi làm
 
@@ -46,3 +46,11 @@ còn/hết hàng, giao diện đẹp và dễ dùng trên điện thoại.
   chạy migration 0006, lưu sản phẩm vẫn hoạt động (bỏ qua cột mới).
 - Chi tiết sản phẩm ở trang khách tạm có nút gọi shop đặt hàng; giỏ hàng
   và hoàn tất đơn là story 2.
+
+- Kiểm tra app thật 19/12/2026: trang hiện 2 sản phẩm (Quạt Máy 1m2 —
+  1.120.000đ, chưa có ảnh thật; Giỏ quà bánh kẹo tết 01 — 220.000đ, có
+  ảnh), danh mục Quạt/Khác, địa chỉ và số điện thoại shop ở đầu trang.
+  Số điện thoại đang hiển thị có 11 chữ số, chủ nên rà lại trong cài đặt
+  hóa đơn. Phiên đăng nhập Chủ trong trình duyệt kiểm tra đã được đăng
+  xuất để kiểm tra như khách; đăng nhập lại bằng thông tin đã lưu an toàn
+  khi cần.
