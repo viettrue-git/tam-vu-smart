@@ -128,6 +128,10 @@ Hiện nay bất tiện ở đâu; xong epic này thì điều gì phải đúng
 
 - `stories/2026-12-19-thang-truoc-chi-phi-bao-cao.md` — thêm bộ lọc
   “Tháng trước” cho Chi phí và Báo cáo (chờ duyệt).
+- `stories/2026-12-21-import-san-pham-excel.md` — import sản phẩm từ
+  file Excel khi nhập hàng: file mẫu, xem trước từng dòng, tạo sản
+  phẩm mới và cộng tồn qua một phiếu nhập (đã build 21/12/2026, chờ
+  chủ import thử để nghiệm thu).
 - `epics/cua-hang-online/` — cửa hàng online cho khách vãng lai: xem/tìm
   sản phẩm, giỏ hàng, hoàn tất đơn, thông báo cho chủ, xác nhận và giao
   hàng (đã duyệt thiết kế 19/12/2026; story 1 đã build và kiểm chứng trên app thật,
