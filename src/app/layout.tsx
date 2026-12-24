@@ -9,9 +9,9 @@ const font = Be_Vietnam_Pro({
 });
 
 export const metadata: Metadata = {
-  title: "Tâm Vũ Smart",
-  description: "Quản lý bán hàng đồ gia dụng – Tâm Vũ Smart",
-  appleWebApp: { capable: true, title: "Tâm Vũ Smart", statusBarStyle: "default" },
+  title: "Nhà Cu Zin",
+  description: "Quản lý bán hàng đồ gia dụng – Nhà Cu Zin",
+  appleWebApp: { capable: true, title: "Nhà Cu Zin", statusBarStyle: "default" },
   icons: { icon: "/pwa-icon/192", apple: "/pwa-icon/180" },
 };
 

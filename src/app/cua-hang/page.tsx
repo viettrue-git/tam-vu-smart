@@ -109,7 +109,7 @@ export default function StorePage() {
     if (cartReady) localStorage.setItem(CART_KEY, JSON.stringify(cart));
   }, [cart, cartReady]);
 
-  const store = catalog?.store ?? { name: "Tâm Vũ Smart", phone: "", address: "" };
+  const store = catalog?.store ?? { name: "Nhà Cu Zin", phone: "", address: "" };
   const products = useMemo(() => catalog?.products ?? [], [catalog]);
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
 

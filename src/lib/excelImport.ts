@@ -435,7 +435,7 @@ export function buildTemplateWorkbook(ExcelJSLib: typeof ExcelJS): ExcelJS.Workb
   hd.getColumn(1).width = 28;
   hd.getColumn(2).width = 95;
   const title = hd.getCell(1, 1);
-  title.value = "Hướng dẫn điền file import sản phẩm — Tâm Vũ Smart";
+  title.value = "Hướng dẫn điền file import sản phẩm — Nhà Cu Zin";
   title.font = { bold: true, size: 14, color: { argb: "FF0277BD" } };
   hd.mergeCells(1, 1, 1, 2);
   GUIDE_ROWS.forEach(([label, text], i) => {

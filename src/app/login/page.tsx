@@ -35,7 +35,7 @@ export default function LoginPage() {
           <IconHome size={38} />
         </div>
         <div>
-          <h1 className="text-[32px] font-extrabold tracking-tight">Tâm Vũ Smart</h1>
+          <h1 className="text-[32px] font-extrabold tracking-tight">Nhà Cu Zin</h1>
           <p className="text-base text-[#24506B]">Quản lý bán hàng đồ gia dụng</p>
         </div>
       </div>

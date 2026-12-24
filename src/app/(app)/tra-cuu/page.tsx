@@ -35,7 +35,7 @@ export default function TraCuuPage() {
 
   return (
     <>
-      <PageHeader title="Tra cứu sản phẩm" kicker="Tâm Vũ Smart">
+      <PageHeader title="Tra cứu sản phẩm" kicker="Nhà Cu Zin">
         <div className="flex gap-2">
           <label className="flex h-12 flex-1 items-center gap-2 rounded-[14px] border border-line-strong bg-[#F9FAFB] px-3">
             <IconSearch size={20} className="text-muted" />
