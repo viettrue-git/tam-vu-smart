@@ -24,12 +24,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
       try {
         const { data, error } = await sb.from("products").select("*, categories(name)").eq("id", id).single();
         if (error) throw error;
-        let cost: number | undefined;
-        if (isOwner) {
-          const { data: c } = await sb.from("product_costs").select("cost").eq("product_id", id).maybeSingle();
-          cost = c?.cost ?? 0;
-        }
-        setProduct({ ...(data as Product), cost });
+        setProduct(data as Product);
         const { data: h, error: he } = await sb.rpc("product_history", { p_product_id: Number(id), p_limit: 20 });
         if (he) throw he;
         setMoves(h as Move[]);
@@ -40,7 +35,6 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   }, [id, isOwner]);
 
   const p = product;
-  const margin = p && p.cost != null ? p.price - p.cost : 0;
 
   return (
     <>
@@ -78,29 +72,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 <StockBadge product={p} long />
               </div>
             </div>
-            {isOwner && (
-              <div className="grid grid-cols-3 gap-2">
-                <Stat label="Giá nhập" value={fmtMoney(p.cost)} />
-                <Stat label="Lãi / chiếc" value={fmtMoney(margin)} accent />
-                <Stat label="Tỷ suất" value={p.price > 0 ? `${((margin / p.price) * 100).toFixed(1).replace(".", ",")}%` : "—"} />
-              </div>
-            )}
           </section>
-
-          <Card className="mx-4">
-            <h3 className="mb-1.5 text-base font-bold">Thông số</h3>
-            {[
-              ...p.specs,
-              { k: "Đơn vị", v: p.unit },
-              { k: "Bảo hành", v: p.warranty || "—" },
-              { k: "Tồn tối thiểu", v: `${p.min_stock} ${p.unit}` },
-            ].map((s, i) => (
-              <div key={i} className="flex justify-between gap-4 border-b border-chip py-2.5 text-[15px] last:border-0">
-                <span className="text-muted">{s.k}</span>
-                <span className="text-right font-semibold">{s.v}</span>
-              </div>
-            ))}
-          </Card>
 
           <Card className="mx-4">
             <h3 className="mb-1.5 text-base font-bold">Lịch sử {isOwner ? "nhập / bán" : "bán"}</h3>
@@ -124,14 +96,5 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
         </main>
       )}
     </>
-  );
-}
-
-function Stat({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
-  return (
-    <div className="flex flex-col gap-0.5 rounded-xl bg-bg p-2.5">
-      <span className="text-xs text-muted">{label}</span>
-      <span className={accent ? "text-[15px] font-bold text-accent-dark" : "text-[15px] font-bold"}>{value}</span>
-    </div>
   );
 }
