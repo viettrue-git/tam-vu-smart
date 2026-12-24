@@ -689,20 +689,6 @@ export default function StorePage() {
               </span>
             </div>
 
-            <div className="mt-4 rounded-2xl border border-line p-3.5">
-              <h3 className="mb-1 text-base font-bold">Thông số</h3>
-              {[
-                ...detail.specs.filter((s) => s.k.trim() && s.v.trim()),
-                { k: "Đơn vị", v: detail.unit },
-                { k: "Bảo hành", v: detail.warranty || "—" },
-              ].map((s, i) => (
-                <div key={i} className="flex justify-between gap-4 border-b border-chip py-2.5 text-[15px] last:border-0">
-                  <span className="text-muted">{s.k}</span>
-                  <span className="text-right font-semibold">{s.v}</span>
-                </div>
-              ))}
-            </div>
-
             {detail.in_stock ? (
               <div className="mt-4 flex items-center gap-3">
                 <Stepper
