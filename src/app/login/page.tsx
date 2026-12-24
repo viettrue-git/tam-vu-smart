@@ -22,7 +22,9 @@ export default function LoginPage() {
     const { error } = await supabaseBrowser().auth.signInWithPassword({ email: phoneToEmail(phone), password });
     setBusy(false);
     if (error) return setError("Sai số điện thoại hoặc mật khẩu");
-    router.replace("/tra-cuu");
+    // Về trang gốc để app tự chọn trang đầu theo vai trò:
+    // Chủ vào Đơn online, Nhân viên vào Tra cứu sản phẩm.
+    router.replace("/");
     router.refresh();
   };
 

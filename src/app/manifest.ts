@@ -5,7 +5,8 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Tâm Vũ Smart",
     short_name: "Tâm Vũ",
     description: "Quản lý bán hàng đồ gia dụng",
-    start_url: "/tra-cuu",
+    // Mở từ biểu tượng app cũng qua trang gốc để chọn trang đầu theo vai trò.
+    start_url: "/",
     display: "standalone",
     orientation: "portrait",
     background_color: "#F4F6F8",
