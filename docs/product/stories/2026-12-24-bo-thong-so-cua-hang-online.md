@@ -1,6 +1,6 @@
 # Bỏ khối Thông số ở chi tiết sản phẩm cửa hàng online
 
-- Trạng thái: đã duyệt (chủ dự án duyệt tối 24/12/2026)
+- Trạng thái: đã build (chủ dự án duyệt tối 24/12/2026; chờ nghiệm thu)
 - Ngày tạo: 2026-12-24
 - Thuộc epic: độc lập
 
@@ -40,3 +40,10 @@ Booster" tối 24/12/2026 và dặn bỏ thông tin thông số ở màn khách 
   giá, còn hàng, nút mua và gọi shop vẫn hoạt động.
 - `npm run typecheck`, `npm run lint`, `npm run build` đều xanh.
 - Kiểm chứng trên bản thật sau khi deploy.
+
+## Kết quả build (24/12/2026)
+
+- Commit `507adb9` trên `main`; typecheck, lint, build đều xanh.
+- Kiểm chứng bản thật dạng khách: popup chi tiết Nước giặt Booster
+  không còn khối Thông số; ảnh, giá 75.000đ / chiếc, Còn hàng, chọn số
+  lượng, nút Mua hàng và Gọi shop tư vấn giữ nguyên.
