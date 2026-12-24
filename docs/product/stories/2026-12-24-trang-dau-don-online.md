@@ -1,6 +1,6 @@
 # Trang đầu khi vào app là Đơn online (cho Chủ)
 
-- Trạng thái: đã duyệt (chủ dự án duyệt tối 24/12/2026)
+- Trạng thái: đã build (chủ dự án duyệt tối 24/12/2026; chờ nghiệm thu)
 - Ngày tạo: 2026-12-24
 - Thuộc epic: độc lập
 
@@ -56,3 +56,13 @@ tên quán thành "Nhà Cu Zin" và cập nhật địa chỉ trong cài đặt 
 - Đăng nhập tài khoản Nhân viên, mở trang gốc: thấy Tra cứu sản phẩm.
 - `npm run typecheck`, `npm run lint`, `npm run build` đều xanh.
 - Kiểm chứng trên bản thật sau khi deploy bằng tài khoản Chủ.
+
+## Kết quả build (24/12/2026)
+
+- Commit `4a1977d` trên `main`; typecheck, lint, build đều xanh.
+- Kiểm chứng bản thật bằng tài khoản Chủ: mở trang gốc vào thẳng
+  `/ban-hang/don-online` (lần tải đầu còn bản cũ, sau khi deploy xong thì
+  đúng). Chưa kiểm chứng bằng tài khoản Nhân viên trên bản thật.
+- Cùng đợt, theo yêu cầu của Thanh Tâm: tên cửa hàng trong cài đặt đổi
+  thành "Nhà Cu Zin", địa chỉ "Số nhà 21 - Đội 8 - Vân Côn - An Khánh -
+  Hà Nội" (kiểm chứng trên trang cửa hàng công khai).
