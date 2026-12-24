@@ -1,6 +1,6 @@
 # Đổi tên hiển thị của app thành Nhà Cu Zin
 
-- Trạng thái: đã duyệt (chủ dự án duyệt tối 24/12/2026)
+- Trạng thái: đã build (chủ dự án duyệt tối 24/12/2026; chờ nghiệm thu)
 - Ngày tạo: 2026-12-24
 - Thuộc epic: độc lập
 
@@ -45,3 +45,12 @@ về Nhà Cu Zin.
 - Thẻ trình duyệt và link chia sẻ cửa hàng hiện Nhà Cu Zin.
 - `npm run typecheck`, `npm run lint`, `npm run build` đều xanh.
 - Kiểm chứng trên bản thật sau khi deploy.
+
+## Kết quả build (24/12/2026)
+
+- Commit `88583e4` trên `main`; typecheck, lint, build đều xanh.
+- Kiểm chứng bản thật: màn hình đăng nhập và tiêu đề thẻ trình duyệt
+  đều ghi "Nhà Cu Zin", không còn "Tâm Vũ Smart".
+- Cùng tối, chủ dự án tự thêm domain `nha-cu-zin.vercel.app` trên
+  Vercel; link cũ tam-vu-smart.vercel.app tự chuyển hướng sang link
+  mới (kiểm chứng khi mở /login).
