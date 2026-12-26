@@ -292,6 +292,26 @@ export default function DonOnlinePage() {
                         </Button>
                       </div>
                     )}
+                    {o.status === "cancelled" && (
+                      <div className="flex gap-2">
+                        <Button
+                          variant="danger"
+                          className="flex-1"
+                          disabled={busy}
+                          onClick={() => {
+                            if (
+                              confirm(
+                                `Xoá hẳn đơn ${o.code}? Đơn đã huỷ sẽ biến mất khỏi danh sách và không khôi phục được.`
+                              )
+                            )
+                              act(o, "delete_online_order", { p_order_id: o.id },
+                                `Đã xoá đơn ${o.code}.`);
+                          }}
+                        >
+                          {busy ? "Đang xoá…" : "Xoá đơn"}
+                        </Button>
+                      </div>
+                    )}
                   </div>
                 )}
               </Card>
