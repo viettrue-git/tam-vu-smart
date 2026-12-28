@@ -1,6 +1,6 @@
 # Thêm nhanh số lượng lớn khi bán hàng tại quầy
 
-- Trạng thái: đã duyệt (chủ dự án duyệt tối 28/12/2026)
+- Trạng thái: đã build (chủ dự án duyệt tối 28/12/2026; chờ nghiệm thu)
 - Ngày tạo: 2026-12-28
 - Thuộc epic: độc lập
 
@@ -49,3 +49,10 @@ Bán hàng tìm "đèn thờ".
 - `npm run typecheck`, `npm run lint`, `npm run build` đều xanh.
 - Kiểm chứng trên bản thật bằng thao tác thêm vào giỏ rồi bỏ ra,
   không lưu đơn thử.
+
+## Kết quả build (28/12/2026)
+
+- Commit `6eb8f2b` trên `main`; typecheck, lint, build đều xanh.
+- Kiểm chứng bản thật: tìm "đèn thờ", nhập 60, Thêm một lần → giỏ
+  60 sản phẩm / 3.000.000đ; bấm huy hiệu trên thẻ sửa về 5 →
+  250.000đ; sửa về 0 giỏ trống. Không lưu đơn thử.
