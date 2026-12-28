@@ -10,7 +10,7 @@ import type { Product } from "@/lib/types";
 import { ProductPicker } from "@/components/ProductPicker";
 import { CategoryChips, ProductGrid } from "@/components/ProductGrid";
 import { SalesTabs } from "@/components/SalesTabs";
-import { SaleLines, addLine, linesTotal, linesUnits, toRpcItems, type SaleLine } from "@/components/SaleLines";
+import { SaleLines, addLine, linesTotal, linesUnits, setLineQty, toRpcItems, type SaleLine } from "@/components/SaleLines";
 import { ActionBar, Button, Card, Choice, Empty, Field, Input, Loading, Notice, PageHeader } from "@/components/ui";
 import { IconBack } from "@/components/icons";
 
@@ -108,10 +108,11 @@ function CounterSale() {
   }, [activeCat, bestSellers, products]);
 
   const qtyOf = (id: number) => lines.find((l) => l.product.id === id)?.qty ?? 0;
-  const add = (p: Product) => {
+  const add = (p: Product, qty = 1) => {
     setMsg(null);
-    setLines((ls) => addLine(ls, p));
+    setLines((ls) => addLine(ls, p, qty));
   };
+  const setQty = (p: Product, qty: number) => setLines((ls) => setLineQty(ls, p, qty));
   const sub = (p: Product) =>
     setLines((ls) => ls.flatMap((l) => (l.product.id !== p.id ? [l] : l.qty > 1 ? [{ ...l, qty: l.qty - 1 }] : [])));
 
@@ -153,7 +154,7 @@ function CounterSale() {
     <>
       <PageHeader title="Bán hàng">
         <SalesTabs />
-        <ProductPicker products={products} onPick={add} placeholder="Tìm tên hoặc mã…" />
+        <ProductPicker products={products} onPick={add} withQty placeholder="Tìm tên hoặc mã…" />
       </PageHeader>
 
       {view === "pick" ? (
@@ -162,7 +163,7 @@ function CounterSale() {
           {activeCat !== null && <CategoryChips options={chipOptions} value={activeCat} onChange={setCat} />}
           {loading && products.length === 0 && <Loading />}
           {!loading && shown.length === 0 && <Empty>Chưa có sản phẩm trong mục này.</Empty>}
-          <ProductGrid products={shown} qtyOf={qtyOf} onAdd={add} onSub={sub} />
+          <ProductGrid products={shown} qtyOf={qtyOf} onAdd={add} onSub={sub} onSetQty={setQty} />
         </main>
       ) : (
         <main className="flex flex-col gap-2.5 px-4 pb-44 pt-3">

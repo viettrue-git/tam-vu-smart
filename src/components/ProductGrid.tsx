@@ -2,6 +2,7 @@
 
 import { fmtMoney } from "@/lib/format";
 import { stockState, type Product } from "@/lib/types";
+import { useState } from "react";
 import { cx } from "./ui";
 
 /** Chip danh mục cuộn ngang. */
@@ -43,12 +44,21 @@ export function ProductGrid({
   qtyOf,
   onAdd,
   onSub,
+  onSetQty,
 }: {
   products: Product[];
   qtyOf: (id: number) => number;
   onAdd: (p: Product) => void;
   onSub: (p: Product) => void;
+  /** Bấm huy hiệu số lượng để sửa thẳng; không truyền thì huy hiệu chỉ hiển thị. */
+  onSetQty?: (p: Product, qty: number) => void;
 }) {
+  const [editing, setEditing] = useState<{ id: number; value: string } | null>(null);
+  const commit = (p: Product) => {
+    if (!editing || editing.id !== p.id) return;
+    onSetQty?.(p, Math.floor(Number(editing.value)) || 0);
+    setEditing(null);
+  };
   return (
     <div className="grid grid-cols-2 gap-2.5">
       {products.map((p) => {
@@ -94,9 +104,32 @@ export function ProductGrid({
             </button>
             {qty > 0 && (
               <>
-                <span className="pointer-events-none absolute right-2 top-2 flex h-7 min-w-7 items-center justify-center rounded-full bg-accent px-1.5 text-sm font-extrabold text-white">
-                  {qty}
-                </span>
+                {editing?.id === p.id ? (
+                  <input
+                    autoFocus
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    aria-label={`Số lượng ${p.name}`}
+                    value={editing.value}
+                    onChange={(e) => setEditing({ id: p.id, value: e.target.value.replace(/[^0-9]/g, "") })}
+                    onBlur={() => commit(p)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") commit(p);
+                      if (e.key === "Escape") setEditing(null);
+                    }}
+                    className="absolute right-2 top-2 h-9 w-16 rounded-full border-2 border-accent bg-surface px-1.5 text-center text-base font-extrabold outline-none"
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    aria-label={`Sửa số lượng ${p.name}`}
+                    onClick={() => onSetQty && setEditing({ id: p.id, value: String(qty) })}
+                    className="absolute right-2 top-2 flex h-7 min-w-7 items-center justify-center rounded-full bg-accent px-1.5 text-sm font-extrabold text-white"
+                  >
+                    {qty}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => onSub(p)}

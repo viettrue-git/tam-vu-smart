@@ -67,8 +67,9 @@ export default function SoCuoiNgayPage() {
         </div>
         <ProductPicker
           products={products}
-          onPick={(p) => setLines((ls) => addLine(ls, p))}
-          actionLabel={(p) => (lines.some((l) => l.product.id === p.id) ? "+1" : "Thêm")}
+          onPick={(p, qty) => setLines((ls) => addLine(ls, p, qty))}
+          withQty
+          actionLabel={() => "Thêm"}
         />
       </PageHeader>
 

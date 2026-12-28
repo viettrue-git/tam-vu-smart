@@ -77,10 +77,20 @@ export function SaleLines({
 export const linesTotal = (lines: SaleLine[]) => lines.reduce((s, l) => s + l.qty * l.price, 0);
 export const linesUnits = (lines: SaleLine[]) => lines.reduce((s, l) => s + l.qty, 0);
 
-export function addLine(lines: SaleLine[], p: Product): SaleLine[] {
+export function addLine(lines: SaleLine[], p: Product, qty = 1): SaleLine[] {
+  const add = Math.max(1, Math.floor(qty) || 1);
   const ex = lines.find((l) => l.product.id === p.id);
-  if (ex) return lines.map((l) => (l.product.id === p.id ? { ...l, qty: Math.min(l.qty + 1, p.stock) } : l));
-  return [...lines, { product: p, qty: 1, price: p.price }];
+  if (ex) return lines.map((l) => (l.product.id === p.id ? { ...l, qty: Math.min(l.qty + add, p.stock) } : l));
+  return [...lines, { product: p, qty: Math.min(add, p.stock), price: p.price }];
+}
+
+/** Đặt thẳng số lượng một dòng (0 = bỏ khỏi giỏ), không vượt tồn kho. */
+export function setLineQty(lines: SaleLine[], p: Product, qty: number): SaleLine[] {
+  const next = Math.min(Math.max(0, Math.floor(qty) || 0), p.stock);
+  if (next === 0) return lines.filter((l) => l.product.id !== p.id);
+  const ex = lines.find((l) => l.product.id === p.id);
+  if (ex) return lines.map((l) => (l.product.id === p.id ? { ...l, qty: next } : l));
+  return [...lines, { product: p, qty: next, price: p.price }];
 }
 
 export const toRpcItems = (lines: SaleLine[]) =>

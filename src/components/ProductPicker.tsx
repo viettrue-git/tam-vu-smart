@@ -25,26 +25,33 @@ export function ProductPicker({
   placeholder = "Tìm sản phẩm để thêm (gõ không dấu)",
   actionLabel,
   showStock = true,
+  withQty = false,
 }: {
   products: Product[];
-  onPick: (p: Product) => void;
+  onPick: (p: Product, qty: number) => void;
   placeholder?: string;
   actionLabel?: (p: Product) => string;
   showStock?: boolean;
+  /** Hiện ô nhập số lượng cạnh nút Thêm để thêm nhanh số lượng lớn. */
+  withQty?: boolean;
 }) {
   const [q, setQ] = useState("");
+  const [qtys, setQtys] = useState<Record<number, string>>({});
   const results = useMemo(() => (q.trim() ? searchProducts(products, q).slice(0, 6) : []), [products, q]);
 
   const pick = (p: Product) => {
-    onPick(p);
+    const raw = Math.floor(Number(qtys[p.id])) || 1;
+    const qty = showStock ? Math.min(Math.max(1, raw), Math.max(1, p.stock)) : Math.max(1, raw);
+    onPick(p, qty);
     setQ("");
+    setQtys({});
   };
 
   const onScan = useCallback(
     (code: string) => {
       const found = products.find((p) => p.code.toLowerCase() === code.toLowerCase());
       if (found) {
-        onPick(found);
+        onPick(found, 1);
         setQ("");
       } else setQ(code);
     },
@@ -71,12 +78,9 @@ export function ProductPicker({
         <div className="absolute inset-x-0 top-14 z-30 flex flex-col overflow-hidden rounded-[14px] border border-line-strong bg-surface shadow-xl">
           {results.length === 0 && <span className="px-3.5 py-4 text-sm text-muted">Không tìm thấy sản phẩm.</span>}
           {results.map((p) => (
-            <button
+            <div
               key={p.id}
-              type="button"
-              onClick={() => pick(p)}
-              disabled={showStock && p.stock <= 0}
-              className="flex min-h-14 items-center justify-between gap-2.5 border-b border-chip px-3.5 py-2 text-left disabled:opacity-50"
+              className="flex min-h-14 items-center justify-between gap-2.5 border-b border-chip px-3.5 py-2"
             >
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="text-[15px] font-semibold">{p.name}</span>
@@ -85,10 +89,35 @@ export function ProductPicker({
                   {showStock && ` · ${p.stock > 0 ? `còn ${p.stock}` : "hết hàng"}`}
                 </span>
               </span>
-              <span className="shrink-0 rounded-lg bg-accent-soft px-2.5 py-1.5 text-[13px] font-bold text-accent-dark">
-                {actionLabel ? actionLabel(p) : "Thêm"}
+              <span className="flex shrink-0 items-center gap-1.5">
+                {withQty && (
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    aria-label={`Số lượng ${p.name}`}
+                    placeholder="SL"
+                    value={qtys[p.id] ?? ""}
+                    disabled={showStock && p.stock <= 0}
+                    onChange={(e) =>
+                      setQtys((m) => ({ ...m, [p.id]: e.target.value.replace(/[^0-9]/g, "") }))
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") pick(p);
+                    }}
+                    className="h-10 w-16 rounded-[10px] border border-line-strong px-2 text-center text-base font-bold outline-none disabled:opacity-50"
+                  />
+                )}
+                <button
+                  type="button"
+                  onClick={() => pick(p)}
+                  disabled={showStock && p.stock <= 0}
+                  className="min-h-10 shrink-0 rounded-lg bg-accent-soft px-3 py-1.5 text-[13px] font-bold text-accent-dark disabled:opacity-50"
+                >
+                  {actionLabel ? actionLabel(p) : "Thêm"}
+                </button>
               </span>
-            </button>
+            </div>
           ))}
         </div>
       )}
